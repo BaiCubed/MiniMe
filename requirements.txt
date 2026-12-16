@@ -1,0 +1,14 @@
+pydantic>=2.5.0
+pyyaml>=6.0
+numpy>=1.26.0
+pillow>=10.0.0
+rank-bm25>=0.2.2
+torch>=2.4.0
+transformers>=4.46.0
+accelerate>=1.0.0
+peft>=0.13.0
+datasets>=3.0.0
+qwen-vl-utils>=0.0.8
+vllm>=0.6.4
+xgrammar>=0.1.5
+scipy>=1.13.0

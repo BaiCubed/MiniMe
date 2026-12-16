@@ -1,0 +1,66 @@
+"""`minime.train`: C1 Shared LoRA, C3 Multi-Objective User LoRA, & C6 Continual Consolidation."""
+
+from minime.train.c1_shared_lora import (
+    LANGUAGE_TOWER_LINEAR_SUFFIXES,
+    SharedLoRAConfig,
+    SharedTaskLoRATrainer,
+    build_warmup_cosine_lr_lambda,
+    compute_merged_plus_user_lora_linear,
+    encode_multimodal_sft_batch,
+    find_language_tower_lora_targets,
+    freeze_vision_tower_params,
+    load_json_or_jsonl,
+    mask_labels_up_to_assistant_marker,
+    merge_lora_adapter_into_backbone,
+    parse_relabeled_episodes_from_records,
+    verify_zero_user_leakage,
+)
+from minime.train.c3_user_lora import (
+    AnchorStepSample,
+    MultiTaskUserStep,
+    PerUserLoRATrainer,
+    UserLoRAConfig,
+    estimate_user_lora_storage_mb,
+    load_anchor_samples,
+    load_c3_shared_backbone_and_processor,
+    select_and_weight_user_episodes,
+    train_multi_configs_for_user_gpu,
+)
+from minime.train.c6_consolidation import (
+    ConsolidationStrategy,
+    ConsolidationWindowPlan,
+    PreferenceStratifiedReplayBuffer,
+    WindowedConsolidator,
+)
+from minime.train.losses import MultiObjectiveLossOutput, MultiObjectiveUserLoRALoss
+
+__all__ = [
+    "AnchorStepSample",
+    "ConsolidationStrategy",
+    "ConsolidationWindowPlan",
+    "LANGUAGE_TOWER_LINEAR_SUFFIXES",
+    "MultiObjectiveLossOutput",
+    "MultiObjectiveUserLoRALoss",
+    "MultiTaskUserStep",
+    "PerUserLoRATrainer",
+    "PreferenceStratifiedReplayBuffer",
+    "SharedLoRAConfig",
+    "SharedTaskLoRATrainer",
+    "UserLoRAConfig",
+    "WindowedConsolidator",
+    "build_warmup_cosine_lr_lambda",
+    "compute_merged_plus_user_lora_linear",
+    "encode_multimodal_sft_batch",
+    "estimate_user_lora_storage_mb",
+    "find_language_tower_lora_targets",
+    "freeze_vision_tower_params",
+    "load_anchor_samples",
+    "load_c3_shared_backbone_and_processor",
+    "load_json_or_jsonl",
+    "mask_labels_up_to_assistant_marker",
+    "merge_lora_adapter_into_backbone",
+    "parse_relabeled_episodes_from_records",
+    "select_and_weight_user_episodes",
+    "train_multi_configs_for_user_gpu",
+    "verify_zero_user_leakage",
+]
