@@ -1,11 +1,15 @@
 <div align="center">
 
-# MiniMe
+<img src="assets/banner.png" width="100%" alt="MiniMe — The First Tap Is Personal">
 
-### The First Tap Is Personal: Stage-Aware Personalization for Small Mobile GUI Agents
+<h3>A 4B on-device GUI agent that knows which app <i>you</i> mean — at 724 prompt tokens per step.</h3>
 
-**A 4B on-device GUI agent that knows which app *you* mean — at 724 prompt tokens per step.**
-
+<p>
+<a href="#-demo"><img alt="Demo" src="https://img.shields.io/badge/%E2%96%B6%20demo-video-6C5CE7?style=for-the-badge"></a>
+<a href="#-results"><img alt="Results" src="https://img.shields.io/badge/CSR-50.95-6C5CE7?style=for-the-badge"></a>
+<a href="#-minime-vs-gpt"><img alt="vs GPT" src="https://img.shields.io/badge/%E2%89%88-GPT--6.2--astra-1f1d36?style=for-the-badge"></a>
+<a href="#-quick-start"><img alt="Quick start" src="https://img.shields.io/badge/quick-start-22a06b?style=for-the-badge"></a>
+</p>
 <p>
 <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
 <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.4%2B-EE4C2C?logo=pytorch&logoColor=white">
@@ -14,56 +18,53 @@
 <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
-<p>
-<a href="#-highlights">Highlights</a> •
-<a href="#-how-it-works">How it works</a> •
-<a href="#-results">Results</a> •
-<a href="#-quick-start">Quick start</a> •
-<a href="#-repository-layout">Layout</a> •
-<a href="#-citation">Citation</a>
-</p>
-
-<img src="assets/fig_teaser.png" width="92%" alt="MiniMe teaser: the first tap is personal">
-
 </div>
 
----
+## 🎬 Demo
+
+<div align="center">
+<a href="assets/MiniMe_demo.mp4"><img src="assets/demo_preview.gif" width="90%" alt="MiniMe demo: same request, a generic guess vs. this user's habit"></a>
+<br>
+<sub>A real user from the AndroidIntent test set says <b>“查看运动步数”</b> (<i>check my step count</i>). Retrieval at every step opens the generic Health app; MiniMe recalls this user's own history once and opens Alipay.<br><b><a href="assets/MiniMe_demo.mp4">▶ Watch the full 2-minute video with narration (MP4)</a></b></sub>
+</div>
 
 ## ✨ Highlights
 
-Users talk to their phones in short, vague requests — *"check the feed"*, *"see updates"*. Which app they mean depends on **who** is asking. We analyze 82 real users and find that a small agent's personalization gap sits almost entirely in **the first tap**: once the right app is open, every later step is generic GUI execution.
+<table>
+<tr>
+<td align="center" width="25%"><h1>50.95</h1><b>CSR on AndroidIntent</b><br><sub>best of 12 baselines on the same 4B backbone</sub></td>
+<td align="center" width="25%"><h1>724</h1><b>prompt tokens / step</b><br><sub>4.3× less than retrieval, constant in history length</sub></td>
+<td align="center" width="25%"><h1>5.4×</h1><b>faster per step</b><br><sub>320 ms vs. 1.73 s at batch size 1</sub></td>
+<td align="center" width="25%"><h1>≈ GPT</h1><b>on par with GPT-6.2-astra</b><br><sub>a frontier cloud model reading retrieval at every step</sub></td>
+</tr>
+</table>
 
-**MiniMe** turns this observation into a stage-aware agent:
+Users talk to their phones in short, vague requests — *"check the feed"*, *"check my step count"*. Which app they mean depends on **who** is asking. Across 82 real users we find that a small agent's personalization gap sits almost entirely in **the first tap**: once the right app is open, every later step is generic GUI skill.
 
-- 🎯 **Personal where it matters.** Recalls five of the user's own past episodes **only at step 0**, the app-choice step.
-- ⚡ **Lean everywhere else.** Every later step relies on weights alone — a shared intent adapter trained on hindsight-relabeled vague requests — so the context stays at a **constant 724 tokens per step**, independent of history length.
-- 🏆 **Best on the same backbone.** **50.95** user-macro cumulative success rate on AndroidIntent, ahead of all reproduced baselines on Qwen3-VL-4B, including RAG that reads **4.3× the context**.
-- ☁️ **Close to the cloud.** Within two points of a frontier cloud model (GPT-6.2-astra) given the same retrieval — from a 4B model that fits on a phone.
-- 🚀 **Fast and robust.** **5.4× faster per step** than retrieval at batch size 1, and **unaffected by 4-bit quantization** (retrieval loses 2.8 points).
+**MiniMe** turns this into a stage-aware agent: it recalls the user's own past episodes **only at step 0**, and acts from weights alone afterwards.
+
+## 💡 The first tap is personal
+
+<div align="center"><img src="assets/scene_insight.png" width="90%" alt="The personalization gap lives in the first tap"></div>
 
 ## 🧭 How it works
 
-<div align="center">
-<img src="assets/fig_pipeline.png" width="95%" alt="MiniMe pipeline">
-</div>
+<div align="center"><img src="assets/fig_pipeline.png" width="95%" alt="MiniMe pipeline"></div>
 
-**Offline (once per user population, then once per user)**
-
-1. **Hindsight intent relabeling.** A 32B VLM teacher rewrites each logged episode into the *vague* request a user would actually say, plus an explicit instruction and a short principle; app names are verified not to leak.
-2. **Shared intent adapter.** A rank-64 LoRA, trained on other users' relabeled episodes and merged into the 4B backbone, learns to act on vague requests.
-3. **Personal adapter (optional).** A rank-8 LoRA per user, with a validation-selected scale.
-4. **Episode index.** The user's history as compact records — `[app] task -> actions` — searched with BM25.
-
-**Online (one episode)**
-
-- **Step 0:** screen + request + the top-5 recalled episodes → `open_app(...)`.
-- **Steps 1…T:** screen + request + previous actions → action. No recall, no history in the prompt.
+| | |
+|:--|:--|
+| **① Hindsight intent relabeling** | A 32B VLM teacher rewrites each logged episode into the *vague* request a user would actually say (plus an explicit instruction and a principle); app names are verified not to leak. |
+| **② Shared intent adapter** | A rank-64 LoRA, trained on other users' relabeled episodes and merged into the 4B backbone, learns to act on vague requests. |
+| **③ Personal refinement** *(optional)* | A rank-8 LoRA per user with a validation-selected scale. |
+| **④ Step-0 recall** | BM25 over the user's own history (`[app] task -> actions`) — the top-5 episodes are read **once**, at step 0. |
+| **⑤ Steps 1…T** | Screen + request + previous actions → action. No history in the prompt. |
 
 ## 📊 Results
 
-All numbers: AndroidIntent test split, 82 users, 7,915 steps, user-macro cumulative success rate (CSR, %), Qwen3-VL-4B, identical harness for every method.
+<div align="center"><img src="assets/scene_results.png" width="90%" alt="MiniMe vs. 12 baselines"></div>
 
-### Main comparison
+<details>
+<summary><b>Full table</b> — AndroidIntent test, 82 users, 7,915 steps, user-macro CSR (%), Qwen3-VL-4B</summary>
 
 | Method | Type | CSR ↑ | Prompt tokens / step ↓ |
 |:--|:--|:--:|:--:|
@@ -81,11 +82,28 @@ All numbers: AndroidIntent test split, 82 users, 7,915 steps, user-macro cumulat
 | RAG top-k | context | 47.72 | 3,131 |
 | **MiniMe (ours)** | **stage-aware** | **50.95** | **724** |
 
-<div align="center">
-<img src="assets/fig_tradeoff.png" width="92%" alt="Accuracy vs. cost, and first tap vs. later steps">
-</div>
+</details>
 
-### Across backbones
+<div align="center"><img src="assets/fig_tradeoff.png" width="90%" alt="Accuracy vs. cost, and first tap vs. later steps"></div>
+
+## 🆚 MiniMe vs. GPT
+
+<div align="center"><img src="assets/scene_vs_gpt.png" width="90%" alt="A 4B phone model on par with a frontier cloud model"></div>
+
+A **4B model that runs on your phone** and recalls its user's history **once** is statistically on par with OpenAI's frontier **GPT-6.2-astra**, which retrieves history **at every step** — with a quarter of the context.
+
+| | **MiniMe** (4B, on-device) | GPT-6.2-astra + RAG (cloud) | GPT-6-luna + RAG (cloud) |
+|:--|:--:|:--:|:--:|
+| CSR | **50.95** | 52.87 *(n.s., p = 0.20)* | 50.50 |
+| Retrieval | once, at step 0 | every step | every step |
+| Prompt tokens / step | **724** | 2,775 | 2,775 |
+| Success after the first tap | **36.2** | 29.3 | 24.9 |
+
+Without retrieval, GPT-6.2-astra drops to 30.19 CSR.
+
+## 🌐 Across backbones
+
+<div align="center"><img src="assets/scene_backbones.png" width="90%" alt="Gains across backbones"></div>
 
 | Backbone | Best baseline | **MiniMe** | Gain |
 |:--|:--:|:--:|:--:|
@@ -94,15 +112,7 @@ All numbers: AndroidIntent test split, 82 users, 7,915 steps, user-macro cumulat
 | Qwen2.5-VL-3B | 37.72 | **49.22** | +11.50 |
 | InternVL3.5-4B | 40.09 | **50.45** | +10.36 |
 
-### Versus the cloud
-
-| Method | Params | CSR |
-|:--|:--:|:--:|
-| GPT-6.2-astra + RAG (cloud) | frontier | 52.87 |
-| GPT-6-luna + RAG (cloud) | — | 50.50 |
-| **MiniMe** (on-device) | **4B** | **50.95** |
-
-### Built for the device
+## 📱 Built for the device
 
 | | MiniMe | RAG top-k |
 |:--|:--:|:--:|
@@ -118,7 +128,7 @@ The lead also holds on a held-out, test-style validation split (+6.47 over RAG t
 ### 1. Install
 
 ```bash
-git clone https://github.com/<your-account>/MiniMe.git && cd MiniMe
+git clone https://github.com/BaiCubed/MiniMe.git && cd MiniMe
 pip install -e ".[core,train,serve]"
 ```
 
@@ -174,7 +184,7 @@ MiniMe/
 │   └── run_eval.sh     # one-line evaluation entry point
 ├── configs/            # selected method configuration
 ├── data/splits/        # user-level 3-fold cross-fit split spec
-└── assets/             # figures
+└── assets/             # figures and demo video
 ```
 
 ## 📖 Citation
@@ -190,7 +200,7 @@ MiniMe/
 
 ## 🙏 Acknowledgements
 
-We build on [AndroidIntent / PersonalAlign](https://arxiv.org/abs/2601.09636), FingerTip-20K, [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) and [vLLM](https://github.com/vllm-project/vllm).
+We build on [AndroidIntent / PersonalAlign](https://arxiv.org/abs/2601.09636), FingerTip-20K, [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL), [InternVL](https://github.com/OpenGVLab/InternVL) and [vLLM](https://github.com/vllm-project/vllm).
 
 ## 📄 License
 
