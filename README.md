@@ -32,10 +32,10 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><h1>50.95</h1><b>CSR on AndroidIntent</b><br><sub>best of 12 baselines on the same 4B backbone</sub></td>
-<td align="center" width="25%"><h1>724</h1><b>prompt tokens / step</b><br><sub>4.3× less than retrieval, constant in history length</sub></td>
-<td align="center" width="25%"><h1>5.4×</h1><b>faster per step</b><br><sub>320 ms vs. 1.73 s at batch size 1</sub></td>
-<td align="center" width="25%"><h1>≈ GPT</h1><b>on par with GPT-6.2-astra</b><br><sub>a frontier cloud model reading retrieval at every step</sub></td>
+<td align="center" valign="top" width="25%"><h1>50.95</h1><b>CSR on AndroidIntent</b><br><sub>best of 12 baselines on the same 4B backbone</sub></td>
+<td align="center" valign="top" width="25%"><h1>724</h1><b>prompt tokens / step</b><br><sub>4.3× less than retrieval, constant in history length</sub></td>
+<td align="center" valign="top" width="25%"><h1>5.4×</h1><b>faster per step</b><br><sub>320 ms vs. 1.73 s at batch size 1</sub></td>
+<td align="center" valign="top" width="25%"><h1>≈ GPT</h1><b>on par with GPT-6.2-astra</b><br><sub>a frontier cloud model reading retrieval at every step</sub></td>
 </tr>
 </table>
 
