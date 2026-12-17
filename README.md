@@ -28,6 +28,11 @@
 <sub>A real user from the AndroidIntent test set says <b>“查看运动步数”</b> (<i>check my step count</i>). Retrieval at every step opens the generic Health app; MiniMe recalls this user's own history once and opens Alipay.<br><b><a href="assets/MiniMe_demo.mp4">▶ Watch the full 2-minute video with narration (MP4)</a></b></sub>
 </div>
 
+
+https://github.com/user-attachments/assets/190dc85f-f718-40d1-8fde-fbe23eb8d6bb
+
+
+
 ## ✨ Highlights
 
 <table>
